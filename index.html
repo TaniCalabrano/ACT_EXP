@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1d2b3a">
+<title>Guía de Inecuaciones de Primer Grado · PAES M1</title>
+<style>
+  :root{
+    --ink:#1b2733;
+    --paper:#f7f4ec;
+    --card:#ffffff;
+    --gold:#e6b84f;
+    --img:#dc3c28;
+    --vec:#1e9682;
+    --prop:#9650b4;
+    --axis:#46546e;
+    --line:#d9d2c4;
+    --muted:#6b7280;
+    --shadow:0 1px 2px rgba(27,39,51,.06),0 4px 16px rgba(27,39,51,.07);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+  header.top{
+    display:flex;align-items:center;gap:14px;
+    background:var(--ink);color:#fff;border-radius:16px;
+    padding:18px 20px;box-shadow:var(--shadow);
+  }
+  header.top .badge{
+    width:46px;height:46px;border-radius:12px;flex:0 0 auto;
+    background:var(--gold);color:var(--ink);
+    display:grid;place-items:center;font-weight:800;font-size:20px;
+  }
+  header.top h1{font-size:1.15rem;margin:0;line-height:1.2}
+  header.top p{margin:2px 0 0;font-size:.8rem;opacity:.8}
+  h2.section{
+    font-size:1.05rem;margin:30px 0 12px;
+    display:flex;align-items:center;gap:10px;
+  }
+  h2.section .n{
+    background:var(--ink);color:#fff;border-radius:8px;
+    min-width:26px;height:26px;display:grid;place-items:center;
+    font-size:.85rem;font-weight:700;flex:0 0 auto;
+  }
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px;box-shadow:var(--shadow);margin-bottom:14px;
+  }
+  .card.gold{background:linear-gradient(180deg,#fdf6e6,#fffdf8);border-color:#e6d9a8}
+  .card.prop{background:linear-gradient(180deg,#f6eefb,#fffdff);border-color:#e3cdee}
+  .lead{font-size:.96rem}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.two{grid-template-columns:1fr}}
+  .pill{
+    display:inline-block;padding:2px 9px;border-radius:999px;
+    font-size:.78rem;font-weight:600;
+  }
+  .pill.strict{background:#fde7e3;color:var(--img)}
+  .pill.soft{background:#dff4f0;color:var(--vec)}
+  table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:6px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f0ece2;font-weight:700}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .eq{
+    background:#f3f0e8;border-radius:8px;padding:8px 10px;margin:6px 0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.92rem;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  }
+  .flip{color:var(--img);font-weight:600}
+  .muted{color:var(--muted);font-size:.85rem}
+  ul.tight{margin:6px 0;padding-left:20px}
+  ul.tight li{margin:4px 0}
+  /* ---- Solver ---- */
+  .solver{background:var(--ink);color:#fff;border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+  .solver h3{margin:0 0 4px;font-size:1.05rem}
+  .solver .hint{font-size:.82rem;opacity:.78;margin:0 0 14px}
+  .ineq-row{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    justify-content:center;font-size:1.05rem;margin:10px 0 4px;
+  }
+  .ineq-row .lab{font-size:.72rem;opacity:.7;width:100%;text-align:center;margin-bottom:-2px}
+  .num{
+    width:62px;padding:10px;border:none;border-radius:10px;
+    font-size:1rem;text-align:center;font-family:ui-monospace,monospace;
+    background:#fff;color:var(--ink);
+  }
+  .num:focus{outline:3px solid var(--gold);outline-offset:1px}
+  select.op{
+    padding:10px;border:none;border-radius:10px;font-size:1rem;
+    background:var(--gold);color:var(--ink);font-weight:700;
+  }
+  .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  button{
+    font-family:inherit;font-size:.92rem;font-weight:600;cursor:pointer;
+    border:none;border-radius:10px;padding:11px 16px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button.go{background:var(--gold);color:var(--ink)}
+  button.ghost{background:rgba(255,255,255,.14);color:#fff}
+  button:active{transform:translateY(1px)}
+  .result{margin-top:16px;background:rgba(255,255,255,.08);border-radius:12px;padding:14px;display:none}
+  .result.show{display:block}
+  .steps{font-family:ui-monospace,monospace;font-size:.86rem;line-height:1.7}
+  .steps .warn{color:var(--gold)}
+  .answer-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+  .ans{background:rgba(255,255,255,.1);border-radius:9px;padding:9px 11px;font-size:.9rem}
+  .ans b{color:var(--gold);font-weight:700;display:block;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
+  .err{color:#ffd2cb;font-size:.9rem;margin-top:8px}
+  svg.nl{width:100%;height:64px;display:block;background:rgba(255,255,255,.06);border-radius:10px;margin-top:10px}
+  /* number line in light cards */
+  .card svg.nl{background:#f3f0e8}
+  /* ---- Problems ---- */
+  .prob{border-left:4px solid var(--prop);padding:12px 14px;background:#faf8f3;border-radius:0 12px 12px 0;margin-bottom:12px}
+  .prob .ctx{font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--prop)}
+  .prob p{margin:6px 0}
+  .reveal{margin-top:8px}
+  .reveal summary{cursor:pointer;font-weight:600;color:var(--vec);font-size:.88rem;list-style:none}
+  .reveal summary::-webkit-details-marker{display:none}
+  .reveal summary::before{content:"▸ ";}
+  .reveal[open] summary::before{content:"▾ ";}
+  .reveal .body{margin-top:8px;font-size:.9rem}
+  footer{margin-top:34px;text-align:center;font-size:.8rem;color:var(--muted)}
+  a{color:#1561c1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="badge">CM</div>
+    <div>
+      <h1>Inecuaciones de Primer Grado</h1>
+      <p>Complemento Matemático · Nivel PAES M1 · Prof. Bastiani Calabrano</p>
+    </div>
+  </header>
+
+  <!-- 1. Qué es -->
+  <h2 class="section"><span class="n">1</span> ¿Qué es una inecuación?</h2>
+  <div class="card gold">
+    <p class="lead">Es una <b>desigualdad</b> entre dos expresiones que se cumple solo para ciertos valores de la incógnita. A diferencia de una ecuación (signo <code>=</code>), su solución suele ser un <b>conjunto infinito</b> de valores: un intervalo.</p>
+    <div class="two" style="margin-top:10px">
+      <div>
+        <span class="pill strict">Estrictas</span>
+        <ul class="tight">
+          <li><b>&lt;</b> menor que &nbsp; · &nbsp; <b>&gt;</b> mayor que</li>
+          <li>El borde <b>no</b> entra → punto <b>abierto</b> ○ → intervalo <b>( )</b></li>
+        </ul>
+      </div>
+      <div>
+        <span class="pill soft">No estrictas</span>
+        <ul class="tight">
+          <li><b>≤</b> menor o igual &nbsp; · &nbsp; <b>≥</b> mayor o igual</li>
+          <li>El borde <b>sí</b> entra → punto <b>cerrado</b> ● → intervalo <b>[ ]</b></li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted" style="margin-bottom:0">Una inecuación de <b>primer grado (lineal)</b> tiene la incógnita elevada solo a la potencia 1: <span class="mono">ax + b &lt; 0</span> (o con &gt;, ≤, ≥), con <span class="mono">a ≠ 0</span>.</p>
+  </div>
+
+  <!-- 2. Propiedades -->
+  <h2 class="section"><span class="n">2</span> Propiedades para operar desigualdades</h2>
+  <div class="card prop">
+    <table>
+      <tr><th>Operación</th><th>¿Qué pasa con el signo?</th></tr>
+      <tr><td>Sumar o restar un número</td><td><b>Se mantiene.</b> Si a&lt;b → a+c&lt;b+c</td></tr>
+      <tr><td>Multiplicar/dividir por <b>positivo</b></td><td><b>Se mantiene.</b> Si a&lt;b y c&gt;0 → ac&lt;bc</td></tr>
+      <tr><td>Multiplicar/dividir por <b>negativo</b></td><td class="flip">SE INVIERTE. Si a&lt;b y c&lt;0 → ac&gt;bc</td></tr>
+    </table>
+    <p class="muted" style="margin-bottom:0">Al despejar la incógnita, su factor numérico debe ser <b>distinto de cero</b>. Si ese factor es <b>negativo</b>, al dividir <span class="flip">se cambia el sentido</span> de la desigualdad.</p>
+  </div>
+
+  <!-- 3. Solver -->
+  <h2 class="section"><span class="n">3</span> Resuelve paso a paso</h2>
+  <div class="solver">
+    <h3>Resolvedor de inecuaciones lineales</h3>
+    <p class="hint">Ingresa los coeficientes de <span class="mono">ax + b  ◇  cx + d</span> y elige el signo. La incógnita es <span class="mono">x</span>.</p>
+    <div class="ineq-row">
+      <span class="lab">a · x + b &nbsp;&nbsp;◇&nbsp;&nbsp; c · x + d</span>
+      <input class="num" id="a" inputmode="numeric" value="-2" aria-label="coeficiente a">
+      <span>x +</span>
+      <input class="num" id="b" inputmode="numeric" value="1" aria-label="término b">
+      <select class="op" id="op" aria-label="signo">
+        <option value="lt">&lt;</option>
+        <option value="le">≤</option>
+        <option value="gt">&gt;</option>
+        <option value="ge" selected>≥</option>
+      </select>
+      <input class="num" id="c" inputmode="numeric" value="0" aria-label="coeficiente c">
+      <span>x +</span>
+      <input class="num" id="d" inputmode="numeric" value="7" aria-label="término d">
+    </div>
+    <div class="controls">
+      <button class="go" onclick="solve()">Resolver</button>
+      <button class="ghost" onclick="randomize()">Ejemplo aleatorio</button>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <!-- 4. Tres formas -->
+  <h2 class="section"><span class="n">4</span> Las tres formas del conjunto solución</h2>
+  <div class="two">
+    <div class="card">
+      <p class="lead" style="margin-top:0">Una misma solución (ej. <i>todos los x ≥ 2</i>) se escribe de tres maneras:</p>
+      <p><b>1 · Conjuntista:</b></p>
+      <div class="eq">S = { x ∈ ℝ / x ≥ 2 }</div>
+      <p><b>2 · Gráfica</b> (recta numérica):</p>
+      <svg class="nl" viewBox="0 0 320 64" id="demoNL"></svg>
+      <p><b>3 · Intervalar:</b></p>
+      <div class="eq">S = [ 2 , +∞ [</div>
+      <p class="muted" style="margin-bottom:0">La barra <b>/</b> se lee «tal que». El infinito siempre va con paréntesis: nunca se alcanza.</p>
+    </div>
+    <div class="card">
+      <p class="lead" style="margin-top:0"><b>Tipos de intervalos</b></p>
+      <table>
+        <tr><th>Nombre</th><th>Intervalo</th><th>Conjunto</th></tr>
+        <tr><td>Abierto</td><td class="mono">]a,b[</td><td class="mono">a&lt;x&lt;b</td></tr>
+        <tr><td>Cerrado</td><td class="mono">[a,b]</td><td class="mono">a≤x≤b</td></tr>
+        <tr><td>Semiab. izq.</td><td class="mono">]a,b]</td><td class="mono">a&lt;x≤b</td></tr>
+        <tr><td>Semiab. der.</td><td class="mono">[a,b[</td><td class="mono">a≤x&lt;b</td></tr>
+        <tr><td>Infinito</td><td class="mono">[a,+∞[</td><td class="mono">x≥a</td></tr>
+        <tr><td>Infinito</td><td class="mono">]−∞,b[</td><td class="mono">x&lt;b</td></tr>
+      </table>
+      <p class="muted" style="margin-bottom:0">Corchete <b>[ ]</b> = extremo <b>incluido</b> (≤,≥). Paréntesis <b>] [</b> = extremo <b>excluido</b> (&lt;,&gt;).</p>
+    </div>
+  </div>
+
+  <!-- 5. Conceptos -->
+  <h2 class="section"><span class="n">5</span> Máximo, mínimo, ínfimo y supremo</h2>
+  <div class="card">
+    <div class="two">
+      <ul class="tight">
+        <li><b>Cota inferior:</b> número ≤ que todos los elementos.</li>
+        <li><b>Cota superior:</b> número ≥ que todos los elementos.</li>
+        <li><b>Ínfimo (inf):</b> la <b>mayor</b> cota inferior (el piso más ajustado).</li>
+        <li><b>Supremo (sup):</b> la <b>menor</b> cota superior (el techo más ajustado).</li>
+      </ul>
+      <ul class="tight">
+        <li><b>Mínimo:</b> es el ínfimo <b>solo si pertenece</b> al conjunto (borde cerrado ●).</li>
+        <li><b>Máximo:</b> es el supremo <b>solo si pertenece</b> al conjunto (borde cerrado ●).</li>
+        <li>En un extremo <b>abierto</b> ○ existe ínfimo/supremo pero <b>no</b> mínimo/máximo: el borde no se alcanza.</li>
+      </ul>
+    </div>
+    <p class="muted" style="margin-bottom:0"><b>Ejemplos:</b> en <span class="mono">[2,+∞[</span> → inf = mín = 2, sin máximo. En <span class="mono">]1,5]</span> → inf = 1 (sin mínimo), sup = máx = 5.</p>
+  </div>
+
+  <!-- PROBLEMAS -->
+  <h2 class="section"><span class="n">6</span> Problemas: del enunciado al modelo</h2>
+  <div class="card" style="background:#fffdf8;border-color:#eee3c4">
+    <p class="lead" style="margin:0">En cada caso, <b>lo único que debes hacer es traducir el enunciado a una inecuación</b>. Define la incógnita, plantea el modelo y (si quieres) resuélvelo en el resolvedor de arriba. Despliega la pista para verificar tu planteamiento.</p>
+  </div>
+
+  <div id="problems"></div>
+
+  <div class="card prop" style="text-align:center;margin-top:18px">
+    <b style="font-size:1.05rem">CIERRE</b>
+    <p style="margin:6px 0 0">¿Qué aprendí hoy? Escríbelo con tus palabras y comparte tus dudas al correo del curso.</p>
+  </div>
+
+  <footer>
+    Complemento Matemático · Guía interactiva de inecuaciones de primer grado<br>
+    Funciona sin conexión y sin instalar nada · Optimizada para iPhone y iPad
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- Number line drawing (pure SVG, no libraries) ---------- */
+// Renders into an SVG element. point in [-... ], dir: 'R' fills right, 'L' fills left.
+// closed: boolean (filled vs hollow dot). If point is null => whole line (all reals).
+function drawNumberLine(svg, point, dir, closed, labelText){
+  const W=320, H=64, midY=34, padX=24;
+  const minV=-6, maxV=6;
+  const toX = v => padX + ( (v-minV)/(maxV-minV) ) * (W-2*padX);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let s = '';
+  // base axis
+  s += `<line x1="6" y1="${midY}" x2="${W-6}" y2="${midY}" stroke="#46546e" stroke-width="2"/>`;
+  s += `<polygon points="${W-6},${midY} ${W-14},${midY-5} ${W-14},${midY+5}" fill="#46546e"/>`;
+  s += `<polygon points="6,${midY} 14,${midY-5} 14,${midY+5}" fill="#46546e"/>`;
+  // ticks
+  for(let v=minV+1; v<=maxV-1; v++){
+    const x=toX(v);
+    s += `<line x1="${x}" y1="${midY-4}" x2="${x}" y2="${midY+4}" stroke="#46546e" stroke-width="1.5"/>`;
+    s += `<text x="${x}" y="${midY+18}" font-size="9" fill="#46546e" text-anchor="middle" font-family="ui-monospace,monospace">${v}</text>`;
+  }
+  if(point===null){
+    // whole real line
+    s += `<line x1="14" y1="${midY}" x2="${W-14}" y2="${midY}" stroke="#dc3c28" stroke-width="4"/>`;
+  } else {
+    const px = toX(point);
+    if(dir==='R'){
+      s += `<line x1="${px}" y1="${midY}" x2="${W-12}" y2="${midY}" stroke="#dc3c28" stroke-width="4"/>`;
+    } else {
+      s += `<line x1="12" y1="${midY}" x2="${px}" y2="${midY}" stroke="#dc3c28" stroke-width="4"/>`;
+    }
+    if(closed){
+      s += `<circle cx="${px}" cy="${midY}" r="6" fill="#dc3c28"/>`;
+    } else {
+      s += `<circle cx="${px}" cy="${midY}" r="6" fill="#f3f0e8" stroke="#dc3c28" stroke-width="2.5"/>`;
+    }
+    if(labelText!==undefined){
+      s += `<text x="${px}" y="${midY-12}" font-size="10" fill="#1b2733" text-anchor="middle" font-family="ui-monospace,monospace">${labelText}</text>`;
+    }
+  }
+  svg.innerHTML = s;
+}
+
+// demo line on load: x >= 2
+drawNumberLine(document.getElementById('demoNL'), 2, 'R', true, '2');
+
+/* ---------- Solver ---------- */
+function parseInt0(id){
+  const raw = document.getElementById(id).value.trim().replace(',','.');
+  if(raw==='') return 0;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+function fmt(n){
+  // pretty-print a number, keep simple fractions readable as decimals
+  if(Number.isInteger(n)) return String(n);
+  // try common fractions
+  const rounded = Math.round(n*1000)/1000;
+  return String(rounded);
+}
+
+function solve(){
+  const res = document.getElementById('result');
+  const a=parseInt0('a'), b=parseInt0('b'), c=parseInt0('c'), d=parseInt0('d');
+  const op=document.getElementById('op').value;
+  if([a,b,c,d].some(v=>Number.isNaN(v))){
+    res.className='result show';
+    res.innerHTML='<div class="err">Revisa los valores: usa solo números (enteros o decimales con punto).</div>';
+    return;
+  }
+  // ax+b OP cx+d  ->  (a-c)x OP (d-b)
+  const A = a-c;          // coefficient of x
+  const K = d-b;          // constant side
+  const opTxt = {lt:'<',le:'≤',gt:'>',ge:'≥'}[op];
+
+  let steps = `<div class="steps">`;
+  steps += `Inecuación:&nbsp; ${a}x ${b>=0?'+ '+b:'− '+(-b)} ${opTxt} ${c}x ${d>=0?'+ '+d:'− '+(-d)}<br>`;
+  steps += `Junto x a la izquierda y números a la derecha:<br>`;
+  steps += `&nbsp;&nbsp;${A}x ${opTxt} ${K}<br>`;
+
+  if(A===0){
+    // No x term: it's a numeric truth check
+    res.className='result show';
+    let truth;
+    if(op==='lt') truth = (0 < K);
+    if(op==='le') truth = (0 <= K);
+    if(op==='gt') truth = (0 > K);
+    if(op==='ge') truth = (0 >= K);
+    steps += `El coeficiente de x es 0. La desigualdad no depende de x: <span class="warn">0 ${opTxt} ${K}</span> es ${truth?'verdadera':'falsa'}.`;
+    steps += `</div>`;
+    let conj, inter;
+    if(truth){ conj='S = ℝ (todos los reales)'; inter='S = ]−∞, +∞['; }
+    else { conj='S = ∅ (vacío, sin solución)'; inter='S = ∅'; }
+    let svgId='nlR'+Date.now();
+    res.innerHTML = steps + answersBlock(conj, inter, truth?'todo':'nada', svgId);
+    const svg=document.getElementById(svgId);
+    if(truth) drawNumberLine(svg, null, 'R', true);
+    else svg.innerHTML='<text x="160" y="38" font-size="12" fill="#dc3c28" text-anchor="middle" font-family="ui-monospace">conjunto vacío ∅</text>';
+    return;
+  }
+
+  // Divide by A
+  let finalOp = op;
+  steps += `Dividir por ${A}`;
+  if(A<0){
+    steps += ` <span class="warn">(negativo ⇒ se invierte el signo)</span>`;
+    finalOp = {lt:'gt',gt:'lt',le:'ge',ge:'le'}[op];
+  }
+  steps += `:<br>`;
+  const x0 = K/A;
+  const finalTxt = {lt:'<',le:'≤',gt:'>',ge:'≥'}[finalOp];
+  steps += `&nbsp;&nbsp;<span class="warn">x ${finalTxt} ${fmt(x0)}</span></div>`;
+
+  // Build the three forms
+  const greater = (finalOp==='gt'||finalOp==='ge');
+  const closed = (finalOp==='le'||finalOp==='ge');
+  const dot = closed ? '≤/≥ (●)' : '</> (○)';
+  let conj = `S = { x ∈ ℝ / x ${finalTxt} ${fmt(x0)} }`;
+  let inter;
+  if(greater){
+    inter = closed ? `S = [ ${fmt(x0)} , +∞ [` : `S = ] ${fmt(x0)} , +∞ [`;
+  } else {
+    inter = closed ? `S = ] −∞ , ${fmt(x0)} ]` : `S = ] −∞ , ${fmt(x0)} [`;
+  }
+
+  res.className='result show';
+  let svgId='nl'+Date.now();
+  res.innerHTML = steps + answersBlock(conj, inter, greater?'der':'izq', svgId);
+  // draw line — clamp x0 to view range
+  const svg=document.getElementById(svgId);
+  let pos = Math.max(-6, Math.min(6, x0));
+  drawNumberLine(svg, pos, greater?'R':'L', closed, fmt(x0));
+}
+
+function answersBlock(conj, inter, dirNote, svgId){
+  return `<div class="answer-grid">
+    <div class="ans"><b>Conjuntista</b>${conj}</div>
+    <div class="ans"><b>Intervalar</b>${inter}</div>
+    <div class="ans"><b>Gráfica</b><svg class="nl" id="${svgId}" viewBox="0 0 320 64"></svg></div>
+  </div>`;
+}
+
+function randomize(){
+  const r=(lo,hi)=>Math.floor(Math.random()*(hi-lo+1))+lo;
+  let a; do{ a=r(-5,5); }while(a===0);
+  document.getElementById('a').value=a;
+  document.getElementById('b').value=r(-9,9);
+  document.getElementById('c').value=r(-3,3);
+  document.getElementById('d').value=r(-9,9);
+  const ops=['lt','le','gt','ge'];
+  document.getElementById('op').value=ops[r(0,3)];
+  solve();
+}
+
+/* ---------- Contextualized modeling problems ---------- */
+const problems = [
+  {
+    ctx:'Presupuesto · Estacionamiento',
+    text:'Un estacionamiento cobra $1.500 fijos más $500 por cada hora. Ana dispone de a lo más $5.000. ¿Cuántas horas (x) puede estacionar?',
+    model:'1500 + 500x ≤ 5000',
+    hint:'«A lo más» significa «menor o igual» (≤). x = horas. El costo total 1.500 + 500x no puede superar 5.000.'
+  },
+  {
+    ctx:'Telefonía · Plan de datos',
+    text:'Un plan cobra $8.000 base más $200 por cada GB extra. Para que la cuenta del mes sea menor que $12.000, ¿cuántos GB extra (x) se pueden usar?',
+    model:'8000 + 200x < 12000',
+    hint:'«Menor que» es estricto (<). x = GB extra. La cuenta 8.000 + 200x debe quedar por debajo de 12.000.'
+  },
+  {
+    ctx:'Notas · Promedio escolar',
+    text:'Para eximirse, el promedio de tres notas debe ser al menos 5,5. Un estudiante ya tiene 5,0 y 6,0. ¿Qué nota (x) necesita en la tercera prueba?',
+    model:'(5,0 + 6,0 + x) / 3 ≥ 5,5',
+    hint:'«Al menos» significa «mayor o igual» (≥). El promedio de las tres notas es (5,0 + 6,0 + x)/3 y debe alcanzar 5,5.'
+  },
+  {
+    ctx:'Emprendimiento · Punto de equilibrio',
+    text:'Vender pulseras deja $1.200 de ganancia por unidad, pero hubo $30.000 de costos fijos. ¿Cuántas pulseras (x) hay que vender para tener ganancia positiva (mayor que cero)?',
+    model:'1200x − 30000 > 0',
+    hint:'«Ganancia positiva» es «mayor que 0» (>). La utilidad es ingresos menos costos: 1.200x − 30.000.'
+  },
+  {
+    ctx:'Salud · Ritmo cardíaco',
+    text:'En una rutina, las pulsaciones no deben superar las 150 por minuto. Empiezan en 90 y suben 6 por cada minuto de esfuerzo. ¿Cuántos minutos (x) puede mantener el esfuerzo?',
+    model:'90 + 6x ≤ 150',
+    hint:'«No deben superar» significa «menor o igual» (≤). Las pulsaciones 90 + 6x no pueden pasar de 150.'
+  },
+  {
+    ctx:'Logística · Carga de ascensor',
+    text:'Un ascensor soporta como máximo 600 kg. Ya hay dos personas que suman 145 kg. Si van a subir cajas de 25 kg cada una, ¿cuántas cajas (x) pueden cargar?',
+    model:'145 + 25x ≤ 600',
+    hint:'«Como máximo» significa «menor o igual» (≤). El peso total 145 + 25x no puede superar 600 kg.'
+  }
+];
+
+const pc = document.getElementById('problems');
+problems.forEach((p,i)=>{
+  const el=document.createElement('div');
+  el.className='prob';
+  el.innerHTML = `
+    <div class="ctx">${i+1} · ${p.ctx}</div>
+    <p>${p.text}</p>
+    <details class="reveal">
+      <summary>Ver modelo de inecuación</summary>
+      <div class="body">
+        <div class="eq" style="background:#eef6f4">${p.model}</div>
+        <p class="muted" style="margin:6px 0 0">${p.hint}</p>
+      </div>
+    </details>`;
+  pc.appendChild(el);
+});
+
+// Solve once on load so the example is visible
+solve();
+</script>
+</body>
+</html>
